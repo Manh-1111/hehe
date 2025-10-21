@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>a hỏi e trả lời</title>
+    <style>
+        :root {
+            --bg1: #e6f0ff;
+            --bg2: #fef7fb;
+            --accent: #6c5ce7;
+            --muted: #6b7b95;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            position: fixed;
+            color: #10203a;
+            font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--bg1), var(--bg2));
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(12,38,80,0.12);
+            width: 85vw;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 16px;
+            font-size: 24px;
+            color: #0b2340;
+        }
+
+        p#question {
+            margin: 0 0 24px;
+            color: var(--muted);
+            font-size: 18px;
+        }
+
+        .btn {
+            appearance: none;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 8px;
+            min-width: 100px;
+            touch-action: manipulation;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        #yes {
+            background: white;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+        }
+
+        #no {
+            background: var(--accent);
+            color: white;
+        }        .answer {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            background: #f5f7ff;
+            color: #07325a;
+            display: none;
+        }
+
+        .answer.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+		</style>
+</head>
+<body>
+    <div class="card">
+        <h1>a hỏi em nè</h1>
+        <p id="question">nay em có uống thuốc hay không?</p>
+        <div id="buttons">
+            <button id="yes" class="btn" role="button">Có</button>
+            <button id="no" class="btn" role="button">Không</button>
+        </div>
+        <div id="answer" class="answer"></div>
+    </div>    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const yesBtn = document.getElementById('yes');
+            const noBtn = document.getElementById('no');
+            const answer = document.getElementById('answer');
+            const buttons = document.getElementById('buttons');
+            let canMove = true;
+
+            // Disable double-tap zoom on iOS
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            function moveButton(btn) {
+                if (!canMove) return;
+                
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                const btnRect = btn.getBoundingClientRect();
+                
+                // Ensure button stays within viewport with padding
+                const maxX = viewportWidth - btnRect.width - 40;
+                const maxY = viewportHeight - btnRect.height - 40;
+                
+                const newX = Math.max(20, Math.floor(Math.random() * maxX));
+                const newY = Math.max(20, Math.floor(Math.random() * maxY));
+                
+                btn.style.transition = 'none';
+                btn.style.position = 'fixed';
+                btn.style.zIndex = '1000';
+                btn.style.left = newX + 'px';
+                btn.style.top = newY + 'px';
+
+                // Force reflow
+                btn.offsetHeight;
+                btn.style.transition = 'transform 0.2s ease';
+            }
+
+            // Handle all yes button interactions
+            function handleYesButton(e) {
+                if (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                if (canMove) {
+                    moveButton(yesBtn);
+                }
+                return false;
+            }
+
+            // All possible touch and mouse events for iOS
+            ['touchstart', 'touchend', 'touchmove', 'touchcancel',
+             'mousedown', 'mouseup', 'mousemove', 'click'].forEach(event => {
+                yesBtn.addEventListener(event, handleYesButton, {
+                    passive: false,
+                    capture: true
+                });
+            });
+
+            // Handle No button click/touch
+            function handleNoButton(e) {
+                if (e) {
+                    e.preventDefault();
+                }
+                canMove = false;
+                answer.innerHTML = `Thế thì hay roi em chọn <strong>Không</strong> — em bịp anh khong uống thuốc đầy đủ 😑😒😒😒<br><small style="color:var(--muted)">(Xứng đáng ăn roi nhéee:))😒)</small>`;
+                answer.classList.add('show');
+                
+                // Simple confetti effect
+                for (let i = 0; i < 10; i++) {
+                    const confetti = document.createElement('div');
+                    Object.assign(confetti.style, {
+                        position: 'fixed',
+                        left: noBtn.getBoundingClientRect().left + noBtn.offsetWidth/2 + 'px',
+                        top: noBtn.getBoundingClientRect().top + noBtn.offsetHeight/2 + 'px',
+                        width: Math.floor(Math.random()*8+6)+'px',
+                        height: Math.floor(Math.random()*8+6)+'px',
+                        borderRadius: '50%',
+                        background: ['#ffd166','#06d6a0','#4f46e5','#ff6b6b','#06b6d4'][i%5],
+                        opacity: '0.95',
+                        zIndex: '999',
+                        pointerEvents: 'none'
+                    });
+                    document.body.appendChild(confetti);
+                    
+                    requestAnimationFrame(() => {
+                        const angle = (Math.random() * Math.PI * 2);
+                        const velocity = 100 + Math.random() * 200;
+                        confetti.style.transition = 'transform 0.5s ease-out, opacity 0.5s ease-out';
+                        confetti.style.transform = `translate(${Math.cos(angle) * velocity}px, ${Math.sin(angle) * velocity}px)`;
+                        confetti.style.opacity = '0';
+                    });
+                    
+                    setTimeout(() => confetti.remove(), 1000);
+                }
+                
+                // Hide buttons
+                setTimeout(() => {
+                    buttons.style.visibility = 'hidden';
+                }, 300);
+            }
+
+            ['click', 'touchend'].forEach(event => {
+                noBtn.addEventListener(event, handleNoButton, { passive: false });
+            });
+
+            // Prevent scrolling/bouncing on iOS
+            document.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+            }, { passive: false });
+
+            // Start with button in normal position, then move after delay
+            setTimeout(() => {
+                if (canMove) moveButton(yesBtn);
+            }, 1000);
+        });
+    </script>
+	</script>
+</body>
+</html>
+
